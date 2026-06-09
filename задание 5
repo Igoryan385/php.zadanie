@@ -1,0 +1,40 @@
+<?php
+$data = [
+    'category1' => [
+        'price' => 100,
+        'name'  => 'apple'
+    ],
+    'category2' => [
+        'price' => 200,
+        'name'  => 'banana'
+    ],
+    'category3' => [
+        'price' => 100,
+        'name'  => 'orange'
+    ],
+    'category4' => [
+        'price' => 100, 
+        'name'  => 'apple'
+    ],
+    'category5' => [
+        'price' => 300,
+        'name'  => 'mango'
+    ]
+];
+function searchData(array $data, array $searchParams): array
+{
+    [$searchPrice, $searchName] = $searchParams;
+    $result = [];
+
+    foreach ($data as $item) {
+        if ($item['price'] === $searchPrice || $item['name'] === $searchName) {
+            $result[] = $item;
+        }
+    }
+    return array_values(array_unique($result, SORT_REGULAR));
+}
+$searchParams = [100, 'banana'];
+$result = searchData($data, $searchParams);
+echo "<pre>";
+print_r($result);
+echo "</pre>";
