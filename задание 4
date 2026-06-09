@@ -1,0 +1,55 @@
+<?php
+$jsonString = '{
+    "call": {
+        "product_1": {
+            "tradeble": "true",
+            "name": "main_window",
+            "image_name": "sun1",
+            "image": {
+                "link": "https://product_web",
+                "base64": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAAAAAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj..."
+            }
+        }
+    }
+}';
+$apiResponse = json_decode($jsonString, true);
+
+$data = [];
+$imageFolder = '/image_folder/';
+$serverPath = __DIR__ . $imageFolder;
+if (!file_exists($serverPath)) {
+    mkdir($serverPath, 0777, true);
+}
+if (isset($apiResponse['call']) && is_array($apiResponse['call'])) {
+    foreach ($apiResponse['call'] as $productKey => $productInfo) {
+        $isTradeble = isset($productInfo['tradeble']) && ($productInfo['tradeble'] === 'true' || $productInfo['tradeble'] === true);
+
+        if ($isTradeble) {
+            $imageName = $productInfo['image_name'] ?? 'default_name';
+            $link = $productInfo['image']['link'] ?? '';
+            $name = $productInfo['name'] ?? '';
+            $base64String = $productInfo['image']['base64'] ?? '';
+
+            if (!empty($base64String)) {
+                $base64Parts = explode(',', $base64String);
+                $cleanBase64 = count($base64Parts) > 1 ? $base64Parts[1] : $base64Parts[0];
+                $imageData = base64_decode($cleanBase64);
+                $fileName = $imageName . '.jpeg';
+                $fullFilePath = $serverPath . $fileName;
+                $relativeFilePath = $imageFolder . $fileName;
+                file_put_contents($fullFilePath, $imageData);
+                $data[] = [
+                    'image_name' => $imageName,
+                    'link'       => $link,
+                    'file_path'  => $relativeFilePath,
+                    'name'       => $name
+                ];
+            }
+        }
+    }
+}
+echo "<pre>";
+print_r($data);
+echo "</pre>";
+
+?>
