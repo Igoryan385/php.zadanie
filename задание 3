@@ -1,0 +1,92 @@
+<?php
+
+function validateRegistrationData(array $data): array {
+    if (empty($data['email'])) {
+        return ['status' => false, 'message' => 'Поле email обязательно для заполнения.'];
+    }
+    if (strpos($data['email'], '@') === false) {
+        return ['status' => false, 'message' => 'Email должен содержать символ "@".'];
+    }
+    if (mb_strlen($data['email']) <= 5) {
+        return ['status' => false, 'message' => 'Email должен быть длиннее 5 символов.'];
+    }
+    if (empty($data['repit_password'])) {
+        return ['status' => false, 'message' => 'Необходимо повторить пароль.'];
+    }
+    if (empty($data['password'])) {
+        return ['status' => false, 'message' => 'Пароль обязателен для заполнения.'];
+    }
+    if ($data['password'] !== $data['repit_password']) {
+        return ['status' => false, 'message' => 'Пароли не совпадают.'];
+    }
+    if (mb_strlen($data['password']) <= 8) {
+        return ['status' => false, 'message' => 'Пароль должен быть длиннее 8 символов.'];
+    }
+    if (!preg_match('/[A-Za-zА-Яа-яЁё]/u', $data['password']) || !preg_match('/[0-9]/', $data['password'])) {
+        return ['status' => false, 'message' => 'Пароль должен содержать как минимум одну букву и одну цифру.'];
+    }
+    if (!empty($data['phone_number'])) {
+        if (mb_strlen((string)$data['phone_number']) <= 5) {
+            return ['status' => false, 'message' => 'Номер телефона должен быть длиннее 5 символов.'];
+        }
+    }
+    if (empty($data['name'])) {
+        return ['status' => false, 'message' => 'Имя обязательно для заполнения.'];
+    }
+    if (!preg_match('/^[a-zA-Zа-яА-ЯёЁ]+$/u', $data['name'])) {
+        return ['status' => false, 'message' => 'Имя может содержать только буквы.'];
+    }
+    if (!empty($data['came_from'])) {
+        $allowedSources = ['site', 'city', 'tv', 'others'];
+        if (!in_array($data['came_from'], $allowedSources, true)) {
+            return ['status' => false, 'message' => 'Некорректный источник перехода.'];
+        }
+    }
+    if (empty($data['date_birth'])) {
+        return ['status' => false, 'message' => 'Дата рождения обязательна.'];
+    }
+   
+    try {
+        $dob = new DateTime($data['date_birth']);
+        $now = new DateTime();
+        $age = $now->diff($dob)->y;
+
+        if ($age <= 15 || $age >= 67) {
+            return ['status' => false, 'message' => 'Возраст должен быть больше 15 и меньше 67 лет.'];
+        }
+    } catch (Exception $e) {
+        return ['status' => false, 'message' => 'Неверный формат даты рождения.'];
+    }
+    return [
+        'status' => true,
+        'message' => 'Валидация успешно пройдена'
+    ];
+}
+$correctData = [
+    'email'          => 'user@example.com',
+    'password'       => 'SafePass123',
+    'repit_password' => 'SafePass123',
+    'phone_number'   => 79991234567,
+    'name'           => 'Иван',
+    'came_from'      => 'site',
+    'date_birth'     => '1998-05-15'
+];
+
+echo "--- Тест 1 (норм данные) ---\n";
+$result1 = validateRegistrationData($correctData);
+print_r($result1);
+
+echo "\n----------------------------------\n\n";
+$badData = [
+    'email'          => 'user@example.com',
+    'password'       => 'SafePass123',
+    'repit_password' => 'ДругойПароль777',
+    'phone_number'   => 79991234567,
+    'name'           => 'Иван',
+    'came_from'      => 'site',
+    'date_birth'     => '1998-05-15'
+];
+
+echo "--- Тест 2 (Ошибочные данные) ---\n";
+$result2 = validateRegistrationData($badData);
+print_r($result2);
